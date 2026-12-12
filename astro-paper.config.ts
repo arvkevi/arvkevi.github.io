@@ -7,7 +7,6 @@ export default defineAstroPaperConfig({
     description: "Data, genomics, and Python, with figures.",
     author: "Kevin Arvai",
     profile: "https://github.com/arvkevi",
-    ogImage: "default-og.jpg",
     lang: "en",
     dir: "ltr",
   },

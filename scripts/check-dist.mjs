@@ -41,6 +41,12 @@ const checks = [
   ["elsewhere/index.html", /href="https:\/\/huggingface\.co\/arvkevi"/],
   ["elsewhere/index.html", /href="https:\/\/scholar\.google\.com\/citations\?user=lroXk_4AAAAJ"/],
   ["posts/index.html", /Stuff I(&#39;|')ve thought about and been bold enough to share/],
+  // social previews use the site's own generated card, not the theme's promo image
+  ["index.html", /property="og:image" content="https:\/\/arvkevi\.github\.io\/og\.png"/],
+  ["elsewhere/index.html", /default-og/, { absent: true }],
+  ["og.png", null],
+  // old Pelican Atom feed URL keeps serving the feed
+  ["feeds/all.atom.xml", /arvkevi(&#39;|&apos;|')s thoughts/],
 ];
 
 // Old Pelican URLs: each redirect page must point at its post, and that post must exist.
