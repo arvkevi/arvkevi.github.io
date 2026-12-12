@@ -10,9 +10,10 @@ type Props = {
 ---
 
 <style is:global>
-  /* Desktop header: the title plus "Posts elsewhere" and the rest of the menu are wider than the
-     theme's content column, so the menu wraps onto its own row under the title instead of pushing
-     the page wider than the screen. The two margins below line the first menu item up with the title. */
+  /* Desktop header: tighter menu spacing (theme: 20px gaps, 8px link padding) so the title and the
+     menu, "Posts elsewhere" included, fit on one row in the theme's 736px column. If they still
+     don't fit (narrow tablets, wider fallback fonts), the menu wraps onto its own row under the
+     title instead of pushing the page wider than the screen; the margins line it up with the title. */
   @media (min-width: 640px) {
     header > div {
       flex-wrap: wrap;
@@ -22,9 +23,11 @@ type Props = {
       margin-inline-start: 0;
     }
     #menu-items {
-      margin-inline-start: -0.5rem;
+      column-gap: 0.75rem;
+      margin-inline-start: -0.25rem;
     }
-    #menu-items a {
+    #menu-items > li > a {
+      padding-inline: 0.25rem;
       white-space: nowrap;
     }
   }

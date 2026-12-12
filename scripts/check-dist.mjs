@@ -45,6 +45,8 @@ const checks = [
   ["index.html", /property="og:image" content="https:\/\/arvkevi\.github\.io\/og\.png"/],
   ["elsewhere/index.html", /default-og/, { absent: true }],
   ["og.png", null],
+  // no Archives icon or page in the menu
+  ["index.html", /href="\/archives\/?"/, { absent: true }],
   // old Pelican Atom feed URL keeps serving the feed
   ["feeds/all.atom.xml", /arvkevi(&#39;|&apos;|')s thoughts/],
 ];
