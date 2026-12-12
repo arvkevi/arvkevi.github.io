@@ -8,3 +8,24 @@ type Props = {
   description: string;
 };
 ---
+
+<style is:global>
+  /* Desktop header: the title plus "Posts elsewhere" and the rest of the menu are wider than the
+     theme's content column, so the menu wraps onto its own row under the title instead of pushing
+     the page wider than the screen. The two margins below line the first menu item up with the title. */
+  @media (min-width: 640px) {
+    header > div {
+      flex-wrap: wrap;
+    }
+    #nav-menu {
+      width: auto;
+      margin-inline-start: 0;
+    }
+    #menu-items {
+      margin-inline-start: -0.5rem;
+    }
+    #menu-items a {
+      white-space: nowrap;
+    }
+  }
+</style>
