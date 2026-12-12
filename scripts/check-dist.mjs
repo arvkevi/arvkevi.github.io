@@ -22,6 +22,18 @@ const checks = [
   ["images/twilio_auth.JPG", null],
   ["tags/bioinformatics/index.html", null],
   ["tags/lifehack/index.html", null],
+  // Elsewhere page, nav link, About
+  ["elsewhere/index.html", /realpython\.com\/k-means-clustering-python\//],
+  ["elsewhere/index.html", /tune-in-decision-threshold-optimization-with-scikit-learns-tunedthresholdclassifiercv-7de558a2cf58/],
+  ["elsewhere/index.html", /five-tips-for-contributing-to-open-source-software-8fd3d6f5606f/],
+  ["elsewhere/index.html", /fine-tuning-a-classifier-in-scikit-learn-66e048c21e65/],
+  ["elsewhere/index.html", /out-of-core-genomics-8aa5ef487d1e/],
+  ["elsewhere/index.html", /source=rss/, { absent: true }],
+  ["index.html", /href="\/elsewhere\/?"/],
+  ["about/index.html", /Data, genomics, and Python, with figures\./],
+  ["about/index.html", /AstroPaper/, { absent: true }],
+  // home intro is ours, not the theme demo's
+  ["index.html", /Mingalaba|AstroPaper is a minimal/, { absent: true }],
 ];
 
 // Old Pelican URLs: each redirect page must point at its post, and that post must exist.
