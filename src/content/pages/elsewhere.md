@@ -1,7 +1,12 @@
 ---
-title: "Elsewhere"
-description: "Articles I've written for Real Python and Medium."
+title: "Posts elsewhere"
+description: "Articles I've written for Real Python and Medium, and where to find my other work."
 ---
+
+## Profiles
+
+- [Kaggle](https://www.kaggle.com/kevinarvai)
+- [Hugging Face](https://huggingface.co/arvkevi)
 
 ## Real Python
 

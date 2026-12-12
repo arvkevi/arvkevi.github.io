@@ -34,6 +34,12 @@ const checks = [
   ["about/index.html", /AstroPaper/, { absent: true }],
   // home intro is ours, not the theme demo's
   ["index.html", /Mingalaba|AstroPaper is a minimal/, { absent: true }],
+  // "Posts elsewhere": menu label, page title, profile links; Posts page subtitle
+  ["index.html", />\s*Posts elsewhere\s*</],
+  ["elsewhere/index.html", /<h1[^>]*>Posts elsewhere<\/h1>/],
+  ["elsewhere/index.html", /href="https:\/\/www\.kaggle\.com\/kevinarvai"/],
+  ["elsewhere/index.html", /href="https:\/\/huggingface\.co\/arvkevi"/],
+  ["posts/index.html", /Stuff I(&#39;|')ve thought about and been bold enough to share/],
 ];
 
 // Old Pelican URLs: each redirect page must point at its post, and that post must exist.
