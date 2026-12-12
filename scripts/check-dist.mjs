@@ -39,6 +39,7 @@ const checks = [
   ["elsewhere/index.html", /<h1[^>]*>Posts elsewhere<\/h1>/],
   ["elsewhere/index.html", /href="https:\/\/www\.kaggle\.com\/kevinarvai"/],
   ["elsewhere/index.html", /href="https:\/\/huggingface\.co\/arvkevi"/],
+  ["elsewhere/index.html", /href="https:\/\/scholar\.google\.com\/citations\?user=lroXk_4AAAAJ"/],
   ["posts/index.html", /Stuff I(&#39;|')ve thought about and been bold enough to share/],
 ];
 

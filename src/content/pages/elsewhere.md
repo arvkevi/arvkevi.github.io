@@ -7,6 +7,7 @@ description: "Articles I've written for Real Python and Medium, and where to fin
 
 - [Kaggle](https://www.kaggle.com/kevinarvai)
 - [Hugging Face](https://huggingface.co/arvkevi)
+- [Google Scholar](https://scholar.google.com/citations?user=lroXk_4AAAAJ)
 
 ## Real Python
 
