@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const elsewhere = await getEntry("pages", "elsewhere");
+
+if (!elsewhere) {
+  throw new Error(
+    "Missing content entry: `elsewhere.md` or `elsewhere.mdx` in `src/content/pages/`"
+  );
+}
+
+const { Content } = await render(elsewhere);
+---
+
+<Layout
+  title={`${elsewhere.data.title} | ${config.site.title}`}
+  description={elsewhere.data.description}
+  ogImage={elsewhere.data.ogImage}
+  canonicalURL={elsewhere.data.canonicalURL}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={elsewhere.data.title} class="app-prose">
+    <Content />
+  </Main>
+
+  <Footer />
+</Layout>
