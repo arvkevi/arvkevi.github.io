@@ -110,9 +110,11 @@ Line it up with the 29 seasons before it, and 2025-26 was an outlier because it 
 
 But scoring went up over those 30 years, from 194 points a game to 231. If you assume that more points means bigger margins, then we should scale every season's margins to today's scoring. The trend disappears: steady runaways and blowouts were 28% of games in the first five seasons and 28% in the last five. 2025-26 still has the most of any season, raw or scaled. That fits the narrative from last year, which resulted in new [tanking rules](https://www.nba.com/news/nba-board-governors-approve-new-draft-lottery-system).
 
+It's too early to tell if this season is going to buck the trend. The last bar is 2026-27's first 398 games: 26% steady runaways or blowouts (27% scaled), against 31% for last season. But last season looked the same in December: its first 398 games were 27%, and the other 831 were 34%, the biggest late-season jump of the 30 seasons, raw or scaled. The real test comes later in the season once more teams playoffs hopes diminish.
+
 [chart: shape_mix_by_season]
 
-> Scaled to 2025-26 scoring: every margin in a season is multiplied by 231 divided by that season's points per game (both teams), then each game is sorted again into the nearest of the six frozen shapes. It assumes margins grow in proportion to scoring, so it's a rough correction.
+> Scaled to 2025-26 scoring: every margin in a season is multiplied by 231 divided by that season's points per game (both teams), then each game is sorted again into the nearest of the six frozen shapes. It assumes margins grow in proportion to scoring, so it's a rough correction. 2026-27 is its first 398 games, through December 17, scaled by its points per game so far (225).
 
 ## NFL comparison
 The previous figure got me thinking about the ratio of close games to blowouts as a rough proxy for league parity or entertainment factor. Going back to 1999, I pulled 6,936 games' worth of play-by-play data from the NFL ([nflverse](https://github.com/nflverse)).

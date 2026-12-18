@@ -2,7 +2,8 @@
   /**
    * The mix of game shapes, season by season, 1996-97 to 2025-26: one stacked bar per season.
    * Steps: 0 just 2025-26 · 1 every season, raw margins; the in-doubt (bottom) and lopsided (top) shapes lit ·
-   * 2 bars glide to margins scaled to 2025-26 scoring, lopsided lit · 3+ all.
+   * 2 bars glide to margins scaled to 2025-26 scoring, lopsided lit · 3 the season in progress (marked partial in the
+   * data) joins at the right, after a gap · 4+ all.
    * The Raw/Scaled buttons override the step until the next one; hovering (or tapping) a bar shows its season's numbers.
    * Defaults are the NBA's; the NFL section passes its own data, steps, caption and label.
    */
@@ -12,13 +13,14 @@
   import nba from "@/data/nba-shapes/shape_mix_by_season.json";
 
   // ponytail: one entry per paragraph of the draft's "Was this a good season to watch?"
-  type Step = { all: boolean; adj: boolean; lit: number[] | null; ppg?: boolean };
+  type Step = { all: boolean; adj: boolean; lit: number[] | null; ppg?: boolean; now?: boolean }; // now: show the partial season
   const STEPS: Step[] = [
     { all: false, adj: false, lit: null },
     { all: true, adj: false, lit: [0, 1, 4, 5] },
     { all: true, adj: true, lit: [4, 5], ppg: true },
+    { all: true, adj: true, lit: [4, 5], now: true },
   ];
-  const DONE: Step = { all: true, adj: true, lit: null };
+  const DONE: Step = { all: true, adj: true, lit: null, now: true };
 
   let {
     data = nba,
@@ -29,12 +31,15 @@
   const seasons = data.seasons;
   const shapes = data.shapes;
   const last = seasons.length - 1;
+  const ref = seasons.filter(s => !("partial" in s && s.partial)).length - 1; // last full season: the scaling reference
+  const GAP = ref < last ? 0.5 : 0; // slots of space before the partial season
 
   let root: HTMLElement;
   let step = $state(-1);
   let width = $state(900);
   let vh = $state(860);
   const cur = $derived(step < 0 ? steps[0] : (steps[step] ?? DONE));
+  const end = $derived(cur.now ? last : ref); // rightmost bar shown
   let userAdj = $state<boolean | null>(null); // the reader's pick; cleared at the next step
   const adj = $derived(userAdj ?? cur.adj);
   let hi = $state<number | null>(null); // hovered season
@@ -57,9 +62,9 @@
   const BOTTOM = 22;
   const plotH = $derived(Math.round(Math.max(220, Math.min(phone ? vh * 0.62 - 150 : vh - 32 - 150, width * 0.62))));
   const height = $derived(TOP + plotH + BOTTOM);
-  const slot = $derived((width - LEFT - RIGHT) / seasons.length);
+  const slot = $derived((width - LEFT - RIGHT) / (seasons.length + GAP));
   const bw = $derived(Math.max(3, slot - (phone ? 2 : 4)));
-  const bx = (i: number) => LEFT + i * slot + (slot - bw) / 2;
+  const bx = (i: number) => LEFT + (i + (i > ref ? GAP : 0)) * slot + (slot - bw) / 2;
   const y = (v: number) => TOP + (1 - v) * plotH;
   // Segment c of bar i: from the top of the shapes below it to the top of its own.
   const seg = (m: number[], c: number) => {
@@ -67,14 +72,15 @@
     return { y0: y(lo + m[c]), h: m[c] * plotH };
   };
   const pct = (v: number) => `${Math.round(100 * v)}%`;
-  const every = (n: number) => [...Array(Math.ceil(last / n)).keys()].map(i => i * n).filter(i => last - i >= 3).concat(last);
-  const ticks = $derived(every(phone ? 10 : 5));
+  const every = (n: number, e: number) => [...Array(Math.ceil(e / n)).keys()].map(i => i * n).filter(i => e - i >= 3).concat(e);
+  const ticks = $derived(every(phone ? 10 : 5, end));
   const short = (s: string) => (phone && s.length > 4 ? s.slice(2) : s); // 1996-97 -> 96-97; 1999 stays
-  // 2025-26 is the reference season, so its raw and scaled shares are the same: its labels never move.
   const hover = (e: PointerEvent) => {
     const r = (e.currentTarget as Element).getBoundingClientRect();
-    const i = Math.min(last, Math.max(0, Math.floor((e.clientX - r.left - LEFT) / slot)));
-    if (!cur.all && i !== last) return void (hi = null);
+    const x = e.clientX - r.left;
+    let i = 0; // the shown bar nearest the pointer
+    for (let j = 1; j <= end; j++) if (Math.abs(bx(j) + bw / 2 - x) < Math.abs(bx(i) + bw / 2 - x)) i = j;
+    if (!cur.all && i !== ref) return void (hi = null);
     const v = 1 - (e.clientY - r.top - TOP) / plotH; // share from the bottom of the bar
     let acc = 0;
     hi = i;
@@ -83,7 +89,8 @@
   const leave = (e: PointerEvent) => {
     if (e.type === "pointercancel" || e.pointerType !== "touch") hi = null; // a tap keeps its tooltip
   };
-  const lab = seasons[last].raw.map((v, c) => ({ c, v, mid: seasons[last].raw.slice(0, c).reduce((a, b) => a + b, 0) + v / 2 }));
+  // Labels for the rightmost bar shown. The reference season's raw and scaled shares are the same, so its labels never move.
+  const lab = $derived(mix.current[end].map((v, c) => ({ c, v, mid: mix.current[end].slice(0, c).reduce((a, b) => a + b, 0) + v / 2 })));
 
   onMount(() => {
     const resize = () => (vh = window.innerHeight);
@@ -107,7 +114,7 @@
 
 <figure class="smx" class:phone bind:this={root} bind:clientWidth={width}>
   <figcaption>
-    {caption}, {seasons[0].season} to {seasons[last].season}.
+    {caption}, {seasons[0].season} to {seasons[ref].season}{ref < last ? `, and ${seasons[last].season} so far` : ""}.
   </figcaption>
   <div class="bar">
     <ul class="key">
@@ -118,7 +125,7 @@
     <div class="mode" role="group" aria-label="Margins">
       <button type="button" class:on={!adj} aria-pressed={!adj} onclick={() => (userAdj = false)}>Raw margins</button>
       <button type="button" class:on={adj} aria-pressed={adj} onclick={() => (userAdj = true)}
-        >Scaled to {seasons[last].season} scoring</button
+        >Scaled to {seasons[ref].season} scoring</button
       >
     </div>
   </div>
@@ -128,7 +135,10 @@
     {width}
     {height}
     role="img"
-    aria-label={label}
+    aria-label={label +
+      (ref < last
+        ? ` The last bar is ${seasons[last].season} so far, ${seasons[last].games} games: ${pct(seasons[last].raw[4] + seasons[last].raw[5])} Steady runaways or Blowouts raw, ${pct(seasons[last].adj[4] + seasons[last].adj[5])} scaled.`
+        : "")}
   >
     {#each [0, 0.25, 0.5, 0.75, 1] as v}
       <line class="grid" x1={LEFT} x2={width - RIGHT} y1={y(v)} y2={y(v)} />
@@ -137,7 +147,7 @@
     {#each mix.current as m, i}
       <g
         class="season"
-        class:on={cur.all || i === last}
+        class:on={(cur.all || i === ref) && i <= end}
         style:--d="{(last - i) * 22}ms"
         style:transform-origin="0px {y(0)}px"
       >
@@ -152,19 +162,22 @@
       <rect class="ring" x={bx(hi) - 2} y={TOP - 2} width={bw + 4} height={plotH + 3} rx="2" />
     {/if}
     {#each ticks as i}
-      <text class="tick" x={bx(i) + bw / 2} y={height - 4} text-anchor={i === last ? "end" : i === 0 ? "start" : "middle"}
-        dx={i === last ? bw / 2 : i === 0 ? -bw / 2 : 0}>{short(seasons[i].season)}</text
+      <text class="tick" x={bx(i) + bw / 2} y={height - 4} text-anchor={i === end ? "end" : i === 0 ? "start" : "middle"}
+        dx={i === end ? bw / 2 : i === 0 ? -bw / 2 : 0}>{short(seasons[i].season)}</text
       >
     {/each}
     {#if cur.ppg}
-      {#each [0, last] as i}
+      {#each [0, ref] as i}
         <text class="note" x={bx(i) + bw / 2} y={TOP - 8} text-anchor={i === 0 ? "start" : "end"} dx={i === 0 ? -bw / 2 : bw / 2}
           >{Math.round(seasons[i].ppg)} pts/game</text
         >
       {/each}
     {/if}
+    {#if end > ref}
+      <text class="note" x={bx(end) + bw / 2} y={TOP - 8} text-anchor="end" dx={bw / 2}>so far</text>
+    {/if}
     {#each lab as l}
-      <text class="lab" class:dim={cur.lit && !cur.lit.includes(l.c)} x={width - RIGHT + 8} y={y(l.mid)} dy="0.35em"
+      <text class="lab" class:dim={cur.lit && !cur.lit.includes(l.c)} x={bx(end) + bw + 8} y={y(l.mid)} dy="0.35em"
         >{pct(l.v)}{phone ? "" : " " + shapes[l.c].name}</text
       >
     {/each}
