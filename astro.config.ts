@@ -6,6 +6,7 @@ import {
 } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
+import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
 import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeCallouts from "rehype-callouts";
@@ -26,6 +27,7 @@ export default defineConfig({
   site: config.site.url,
   integrations: [
     mdx(),
+    svelte(),
     sitemap({
       filter: page =>
         config.features?.showArchives !== false || !/\/archives\/?$/.test(page),

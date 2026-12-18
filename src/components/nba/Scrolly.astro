@@ -1,0 +1,126 @@
+---
+/**
+ * A chart pinned beside text steps. Put the chart in slot="chart" and each paragraph group in a <Step>.
+ * The step that crosses the trigger line sets data-step on this section and fires a "step" event
+ * (detail: step index); the chart listens for it. `wide` gives big charts (panels) more room.
+ */
+const { wide = false } = Astro.props;
+---
+
+<section class:list={["scrolly", { wide }]} data-scrolly data-step="-1">
+  <div class="scrolly-chart"><slot name="chart" /></div>
+  <div class="scrolly-steps"><slot /></div>
+</section>
+
+<script>
+  // ponytail: plain IntersectionObserver; add scrollama if a chart needs progress within a step
+  function init() {
+    for (const root of document.querySelectorAll<HTMLElement>("[data-scrolly]")) {
+      const steps = [...root.querySelectorAll<HTMLElement>(".step")];
+      const line = matchMedia("(max-width: 799px)").matches ? 70 : 50; // % from the top
+      const io = new IntersectionObserver(
+        entries => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const i = steps.indexOf(e.target as HTMLElement);
+            steps.forEach((s, j) => s.classList.toggle("is-active", j === i));
+            root.dataset.step = String(i);
+            root.dispatchEvent(new CustomEvent("step", { detail: i }));
+          }
+        },
+        { rootMargin: `-${line}% 0px -${100 - line}% 0px` }
+      );
+      steps.forEach(s => io.observe(s));
+      document.addEventListener("astro:before-swap", () => io.disconnect(), { once: true });
+    }
+  }
+  document.addEventListener("astro:page-load", init);
+</script>
+
+<style is:global>
+  .scrolly {
+    --w: min(1100px, 100vw - 2rem);
+    width: var(--w);
+    margin-inline-start: calc(50% - var(--w) / 2);
+    margin-block: 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: minmax(15rem, 21rem) 1fr;
+    column-gap: 3.5rem;
+  }
+  .scrolly-steps {
+    grid-area: 1 / 1;
+    padding-block: 22svh 40svh;
+  }
+  /* Starts right under the heading, then pins once it reaches the middle of the screen. */
+  .scrolly-chart {
+    grid-area: 1 / 2;
+    align-self: start;
+    position: sticky;
+    top: max(1rem, calc(50svh - 15rem));
+  }
+  /* Wide: a narrower text column, and the chart pins near the top so it can use the full height. */
+  .scrolly.wide {
+    --w: min(1440px, 100vw - 2rem);
+    grid-template-columns: minmax(14rem, 18rem) 1fr;
+    column-gap: 2.5rem;
+  }
+  .scrolly.wide .scrolly-chart {
+    top: 1rem;
+  }
+  .scrolly .step {
+    margin-block-end: 75svh;
+    opacity: 0.3;
+    transition: opacity 0.4s;
+  }
+  .scrolly .step:last-child {
+    margin-block-end: 0;
+  }
+  .scrolly .step.is-active {
+    opacity: 1;
+  }
+  .scrolly .step > :first-child {
+    margin-top: 0;
+  }
+  .scrolly .step > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Phones: chart pinned on top, step cards scroll up over the lower half. */
+  @media (max-width: 799px) {
+    .scrolly {
+      display: block;
+      width: auto;
+      margin-inline-start: 0;
+    }
+    .scrolly-chart,
+    .scrolly.wide .scrolly-chart {
+      top: 0;
+      height: 62svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      z-index: 0;
+      background: var(--color-background);
+    }
+    .scrolly-steps {
+      position: relative;
+      z-index: 1;
+      padding-block: 10svh 40svh;
+      pointer-events: none; /* taps between the cards reach the chart */
+    }
+    .scrolly .step {
+      pointer-events: auto;
+      opacity: 1;
+      margin-block-end: 70svh;
+      padding: 0.9rem 1rem;
+      background: color-mix(in oklab, var(--color-background) 94%, transparent);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scrolly .step {
+      transition: none;
+    }
+  }
+</style>

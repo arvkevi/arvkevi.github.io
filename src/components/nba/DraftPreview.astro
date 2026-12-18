@@ -1,0 +1,144 @@
+---
+/**
+ * Preview helper: renders Kevin's live draft. Refresh the browser after saving it.
+ * The paragraphs just above a [chart: name] line, back to the last heading, chart, or blockquote,
+ * become that chart's scroll steps, one per paragraph. Text below the chart stays normal prose.
+ * Charts not built yet show a placeholder after their text. A blockquote directly under a chart
+ * (or one starting "**How we measured it**") renders as a quiet method note, not a quotation.
+ */
+import fs from "node:fs";
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import Scrolly from "./Scrolly.astro";
+import Step from "./Step.astro";
+import SameMarginTwoGames from "./SameMarginTwoGames.svelte";
+import OneTeamSeason from "./OneTeamSeason.svelte";
+import TeamSmallMultiples from "./TeamSmallMultiples.svelte";
+import GameShapes from "./GameShapes.svelte";
+import ShapesByK from "./ShapesByK.svelte";
+import ShapesByTeam from "./ShapesByTeam.svelte";
+import ShapeMixBySeason from "./ShapeMixBySeason.svelte";
+import ShapesByKGrid from "./ShapesByKGrid.svelte";
+import nflShapesByK from "@/data/nfl-shapes/shapes_by_k.json";
+import nflMix from "@/data/nfl-shapes/shape_mix_by_season.json";
+
+const DRAFT = "src/content/posts/_six-ways-an-nba-game-unfolds.md"; // the post's text, from the site root
+const LIVE = ["same_margin_two_games", "one_team_boston", "team_small_multiples", "game_shapes", "shapes_by_k", "shapes_by_team", "shape_mix_by_season", "nfl_shapes_by_k", "nfl_shape_mix_by_season"];
+const WIDE = ["team_small_multiples", "game_shapes", "shapes_by_k", "shapes_by_team", "shape_mix_by_season", "nfl_shape_mix_by_season"]; // panel charts get the wide layout
+const STATIC = ["nfl_shapes_by_k"]; // never a scrolly: the text above stays prose and the chart lands all at once
+// One per paragraph above [chart: nfl_shape_mix_by_season]: 2025 alone · every season raw · scaled to 2025 scoring.
+const NFL_MIX_STEPS = [
+  { all: false, adj: false, lit: null },
+  { all: true, adj: false, lit: [0, 1, 4, 5] },
+  { all: true, adj: true, lit: null, ppg: true },
+];
+const nflMixProps = {
+  data: nflMix,
+  steps: NFL_MIX_STEPS,
+  caption: "Share of decided NFL regular-season games in each shape",
+  label:
+    "Stacked bars of the share of decided NFL games in each shape for every season from 1999 to 2025. Raw or scaled to 2025 scoring, no shape gains or loses more than 3 points of share between the first five seasons and the last five. 2022 has the most games in doubt, 49%.",
+};
+
+const md = await createMarkdownProcessor();
+const html = async (s: string) => (await md.render(s)).code;
+const note = (b: string) => `<aside class="method">\n\n${b.replace(/^>\s?/gm, "")}\n\n</aside>`;
+const method = (b: string) => (/^>\s*\*\*How we measured it/i.test(b) ? note(b) : b);
+
+// ponytail: splits on blank lines, so a fenced code block containing blank lines would break apart
+const blocks = fs
+  .readFileSync(DRAFT, "utf8")
+  .replace(/^---[\s\S]*?\n---\n/, "") // frontmatter
+  .replace(/<!--[\s\S]*?-->/g, "") // writing prompts
+  .replace(/^\[chart:.*\]$/gm, "\n\n$&\n\n") // a chart line is its own block, blank lines or not
+  .split(/\n\s*\n/)
+  .map(b => b.trim())
+  .filter(Boolean);
+
+type Chart = { chart: string; steps: string[] };
+const parts: ({ prose: string[] } | Chart)[] = [];
+for (let b of blocks) {
+  const name = b.match(/^\[chart:\s*([\w-]+)\s*\]$/)?.[1];
+  const last = parts.at(-1);
+  const run = last && "prose" in last ? last.prose : null;
+  if (!name) {
+    if (last && "chart" in last && b.startsWith(">")) b = note(b); // the chart's method note
+    if (run) run.push(b);
+    else parts.push({ prose: [b] });
+    continue;
+  }
+  const steps: string[] = [];
+  while (run?.length && !/^[#><]/.test(run.at(-1)!)) steps.unshift(run.pop()!);
+  parts.push({ chart: name, steps });
+}
+const out = await Promise.all(
+  parts.map(async p =>
+    "prose" in p
+      ? { html: await html(p.prose.map(method).join("\n\n")) }
+      : { ...p, live: LIVE.includes(p.chart), scrolly: !STATIC.includes(p.chart), steps: await Promise.all(p.steps.map(html)) }
+  )
+);
+---
+
+{
+  out.map(p =>
+    "html" in p ? (
+      <Fragment set:html={p.html} />
+    ) : p.live && p.scrolly && p.steps.length ? (
+      <Scrolly wide={WIDE.includes(p.chart)}>
+        {p.chart === "same_margin_two_games" && <SameMarginTwoGames slot="chart" client:visible />}
+        {p.chart === "one_team_boston" && <OneTeamSeason slot="chart" client:visible />}
+        {p.chart === "team_small_multiples" && <TeamSmallMultiples slot="chart" client:visible />}
+        {p.chart === "game_shapes" && <GameShapes slot="chart" client:visible />}
+        {p.chart === "shapes_by_k" && <ShapesByK slot="chart" client:visible />}
+        {p.chart === "shapes_by_team" && <ShapesByTeam slot="chart" client:visible />}
+        {p.chart === "shape_mix_by_season" && <ShapeMixBySeason slot="chart" client:visible />}
+        {p.chart === "nfl_shape_mix_by_season" && <ShapeMixBySeason slot="chart" client:visible {...nflMixProps} />}
+        {p.steps.map(s => (
+          <Step>
+            <Fragment set:html={s} />
+          </Step>
+        ))}
+      </Scrolly>
+    ) : (
+      <>
+        {p.steps.map(s => <Fragment set:html={s} />)}
+        {p.chart === "same_margin_two_games" && <SameMarginTwoGames client:visible />}
+        {p.chart === "one_team_boston" && <OneTeamSeason client:visible />}
+        {p.chart === "team_small_multiples" && <TeamSmallMultiples client:visible />}
+        {p.chart === "game_shapes" && <GameShapes client:visible />}
+        {p.chart === "shapes_by_k" && <ShapesByK client:visible />}
+        {p.chart === "shapes_by_team" && <ShapesByTeam client:visible />}
+        {p.chart === "shape_mix_by_season" && <ShapeMixBySeason client:visible />}
+        {p.chart === "nfl_shape_mix_by_season" && <ShapeMixBySeason client:visible {...nflMixProps} />}
+        {p.chart === "nfl_shapes_by_k" && <ShapesByKGrid client:visible data={nflShapesByK} />}
+        {p.live ? null : (
+          <p class="chart-todo">Chart: {p.chart} (not built yet)</p>
+        )}
+      </>
+    )
+  )
+}
+
+<style is:global>
+  .method {
+    margin-block: 1.75rem;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--color-border);
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+  }
+  .method p {
+    color: inherit;
+  }
+  .method strong {
+    color: var(--color-foreground);
+  }
+  .chart-todo {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--color-muted-foreground);
+    border: 1px dashed var(--color-border);
+    border-radius: 6px;
+    font-size: 0.875rem;
+  }
+</style>
