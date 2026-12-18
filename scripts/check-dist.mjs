@@ -48,11 +48,13 @@ const checks = [
   // no Archives icon or page in the menu
   ["index.html", /href="\/archives\/?"/, { absent: true }],
   // the NBA story: its page with its charts, and listed, in the feed and in the sitemap
-  ["posts/six-ways-an-nba-game-unfolds/index.html", /How Did the Game Go\?/],
-  ["posts/six-ways-an-nba-game-unfolds/index.html", /ShapeMixBySeason/],
-  ["posts/index.html", /six-ways-an-nba-game-unfolds/],
-  ["rss.xml", /six-ways-an-nba-game-unfolds/],
-  ["sitemap-0.xml", /six-ways-an-nba-game-unfolds/],
+  ["posts/game-shapes/index.html", /How Did the Game Go\?/],
+  ["posts/game-shapes/index.html", /ShapeMixBySeason/],
+  ["posts/index.html", /posts\/game-shapes/],
+  ["rss.xml", /posts\/game-shapes/],
+  ["sitemap-0.xml", /posts\/game-shapes/],
+  // the launch-day address redirects
+  ["posts/six-ways-an-nba-game-unfolds/index.html", /posts\/game-shapes/],
   // old Pelican Atom feed URL keeps serving the feed
   ["feeds/all.atom.xml", /arvkevi(&#39;|&apos;|')s thoughts/],
 ];

@@ -25,6 +25,10 @@ import config from "./astro-paper.config";
 
 export default defineConfig({
   site: config.site.url,
+  redirects: {
+    // the NBA post's launch-day address
+    "/posts/six-ways-an-nba-game-unfolds": "/posts/game-shapes",
+  },
   integrations: [
     mdx(),
     svelte(),
