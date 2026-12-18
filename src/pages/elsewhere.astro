@@ -28,9 +28,22 @@ const { Content } = await render(elsewhere);
 
   <Breadcrumb />
 
-  <Main pageTitle={elsewhere.data.title} class="app-prose">
+  <Main pageTitle={elsewhere.data.title} class="app-prose elsewhere">
     <Content />
   </Main>
 
   <Footer />
 </Layout>
+
+<style>
+  /* Like the Posts list: titles in the accent color, dates and notes muted. */
+  :global(.elsewhere li) {
+    color: var(--color-muted-foreground);
+  }
+  :global(.elsewhere li a) {
+    color: var(--color-accent);
+  }
+  :global(.elsewhere li a:hover) {
+    text-decoration-style: solid;
+  }
+</style>
