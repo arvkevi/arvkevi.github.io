@@ -117,6 +117,7 @@
           <line class="qtr" x1={x(q)} x2={x(q)} y1={TITLE} y2={TITLE + ph} />
         {/each}
         <line class="grid" x1="0" x2={pw} y1={y(20)} y2={y(20)} />
+        <text class="tick lead" x="3" y={y(20) + 12}>+20 pts</text>
         <line class="zero" x1="0" x2={pw} y1={y(0)} y2={y(0)} />
         <path class="ghost" d={line(s.center)} />
         {#each curves.current[j] as m}
@@ -246,6 +247,12 @@
   .tick {
     font-size: 12px;
     fill: var(--color-muted-foreground);
+  }
+  .tick.lead {
+    font-size: 11px;
+  }
+  .phone .tick.lead {
+    font-size: 10px;
   }
   .phone .title,
   .phone .share {

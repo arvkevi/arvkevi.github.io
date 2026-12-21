@@ -72,7 +72,7 @@
 
 <figure class="ots" bind:this={root} bind:clientWidth={width}>
   <figcaption>
-    <div class="cap">{CITY}'s margin in each of its {games.length} games, 2025-26</div>
+    <div class="cap">{CITY}'s point margin, minute by minute, in each of its {games.length} games, 2025-26</div>
     <div class="key">
       <span><i class="sw" style:background="#b9b9b9"></i>one game</span>
       {#each opener as o}

@@ -6,6 +6,7 @@
    * data) joins at the right, after a gap · 4+ all.
    * The Raw/Scaled buttons override the step until the next one; hovering (or tapping) a bar shows its season's numbers.
    * Defaults are the NBA's; the NFL section passes its own data, steps, caption and label.
+   * Outside a scrolly it shows step `still` (default: past the last one, i.e. everything).
    */
   import { onMount } from "svelte";
   import { Tween, prefersReducedMotion } from "svelte/motion";
@@ -25,9 +26,10 @@
   let {
     data = nba,
     steps = STEPS,
-    caption = "Share of regular-season games in each shape",
-    label = "Stacked bars of the share of games in each shape for every season from 1996-97 to 2025-26. Raw, Blowouts and Steady runaways grow from 20% to 27% of games; scaled to 2025-26 scoring, they hold at 28%. 2025-26 has the most of any season either way. Comebacks stay between 16% and 19% every season.",
-  }: { data?: typeof nba; steps?: Step[]; caption?: string; label?: string } = $props();
+    caption = "Share of NBA regular-season games in each shape",
+    label = "Stacked bars of the share of NBA games in each shape for every season from 1996-97 to 2025-26. Raw, Blowouts and Steady runaways grow from 20% to 27% of games; scaled to 2025-26 scoring, they hold at 28%. 2025-26 has the most of any season either way. Comebacks stay between 16% and 19% every season.",
+    still = 99,
+  }: { data?: typeof nba; steps?: Step[]; caption?: string; label?: string; still?: number } = $props();
   const seasons = data.seasons;
   const shapes = data.shapes;
   const last = seasons.length - 1;
@@ -73,7 +75,7 @@
   };
   const pct = (v: number) => `${Math.round(100 * v)}%`;
   const every = (n: number, e: number) => [...Array(Math.ceil(e / n)).keys()].map(i => i * n).filter(i => e - i >= 3).concat(e);
-  const ticks = $derived(every(phone ? 10 : 5, end));
+  const ticks = $derived(every(slot < 22 ? 10 : 5, end)); // narrow bars: a label every 10 seasons, so they don't collide
   const short = (s: string) => (phone && s.length > 4 ? s.slice(2) : s); // 1996-97 -> 96-97; 1999 stays
   const hover = (e: PointerEvent) => {
     const r = (e.currentTarget as Element).getBoundingClientRect();
@@ -97,7 +99,7 @@
     resize();
     addEventListener("resize", resize);
     const s = root.closest<HTMLElement>("[data-scrolly]");
-    if (!s) step = 99;
+    if (!s) step = still;
     else step = Number(s.dataset.step ?? -1);
     const on = (e: Event) => {
       step = (e as CustomEvent<number>).detail;
@@ -114,7 +116,7 @@
 
 <figure class="smx" class:phone bind:this={root} bind:clientWidth={width}>
   <figcaption>
-    {caption}, {seasons[0].season} to {seasons[ref].season}{ref < last ? `, and ${seasons[last].season} so far` : ""}.
+    {caption}, {seasons[0].season} to {seasons[ref].season}{end > ref ? `, and ${seasons[last].season} so far` : ""}.
   </figcaption>
   <div class="bar">
     <ul class="key">

@@ -1,0 +1,77 @@
+---
+/**
+ * Standalone versions of two game-shapes figures, for sharing as images (Reddit, social).
+ * Not linked, not in the sitemap, noindex. Each .card is one image: screenshot the node
+ * (DevTools: right-click the element, "Capture node screenshot"). Cards are 800px wide so a 2x screen
+ * gives a 1600px image whose text still reads when a feed shrinks it.
+ */
+import Layout from "@/layouts/Layout.astro";
+import GameShapes from "@/components/nba/GameShapes.svelte";
+import ShapeMixBySeason from "@/components/nba/ShapeMixBySeason.svelte";
+import mix from "@/data/nba-shapes/shape_mix_by_season.json";
+import byK from "@/data/nba-shapes/shapes_by_k.json";
+
+const lop = (s: (typeof mix.seasons)[number]) => s.raw[4] + s.raw[5]; // Steady runaway + Blowout
+const full = mix.seasons.filter(s => !("partial" in s && s.partial));
+const ref = full.at(-1)!;
+// The headline below is a claim about the data: fail the build if it stops being true.
+if (full.some(s => lop(s) > lop(ref))) throw new Error(`${ref.season} is no longer the most lopsided season`);
+const source = `Data: NBA play-by-play via nba_api. Shapes: k-means on ${byK.games.toLocaleString()} regular-season games, ${byK.seasons[0]} to ${byK.seasons[1]}. arvkevi.github.io/posts/game-shapes`;
+---
+
+<Layout title="Game shapes: share images">
+  <meta name="robots" content="noindex" slot="head" />
+  <main class="share">
+    <section class="card" id="shapes">
+      <h1>Six ways an NBA game unfolds</h1>
+      <GameShapes client:load still={1} />
+      <p class="src">{source}</p>
+    </section>
+
+    <section class="card" id="mix">
+      <h1>{ref.season} was the NBA's most lopsided season in {full.length} years</h1>
+      <p class="sub">
+        Steady runaways and blowouts (highlighted) were {(100 * lop(ref)).toFixed(1)}% of games, the most of any season
+        since {full[0].season}.
+      </p>
+      <ShapeMixBySeason client:load still={0} steps={[{ all: true, adj: false, lit: [4, 5] }]} />
+      <p class="src">{source}</p>
+    </section>
+  </main>
+</Layout>
+
+<style is:global>
+  .share {
+    display: grid;
+    gap: 3rem;
+    justify-content: center;
+    padding: 2rem 0;
+  }
+  .share .card {
+    box-sizing: border-box;
+    width: 800px;
+    padding: 28px;
+    background: var(--color-background);
+  }
+  .share h1 {
+    margin: 0 0 0.6rem;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .share .sub {
+    margin: 0 0 1rem;
+    font-size: 15px;
+  }
+  .share .src {
+    margin: 1rem 0 0;
+    font-size: 11px;
+    color: var(--color-muted-foreground);
+  }
+  /* The Raw/Scaled switch does nothing in a still image, and the bars are labelled directly. */
+  .share .mode,
+  .share .key {
+    display: none;
+  }
+</style>

@@ -79,8 +79,8 @@
 
 <figure class="tsm" class:phone bind:this={root} bind:clientWidth={width}>
   <figcaption class:on={step >= 0}>
-    Each team's 2025-26 games (grey), average margin (color) and ±1 SD (band), minute by minute.
-    Sorted by point differential; margins clipped at ±{LIM}.
+    Each team's 2025-26 games (grey), average point margin (color) and ±1 SD (band), minute by minute.
+    Sorted by point differential; every panel runs from −{LIM} to +{LIM} points.
   </figcaption>
   <svg
     {width}
@@ -104,6 +104,16 @@
           <line class="qtr" x1={x(q)} x2={x(q)} y1={TITLE} y2={TITLE + ph} />
         {/each}
         <line class="zero" x1="0" x2={pw} y1={y(0)} y2={y(0)} />
+        {#if i === 0}
+          <!-- The scale, once: every panel shares it. -->
+          <text class="tick" x="3" y={TITLE + 10}>+{LIM} pts</text>
+          <text class="tick" x="3" y={TITLE + ph - 3}>−{LIM}</text>
+        {/if}
+        {#if !phone && Math.floor(i / cols) === rows - 1}
+          {#each ["Q1", "Q2", "Q3", "Q4"] as q, n}
+            <text class="tick" x={x(6 + 12 * n)} y={TITLE + ph + 11} text-anchor="middle">{q}</text>
+          {/each}
+        {/if}
         {#if k === "when"}
           {@const [a, b] = WHEN[t.team]}
           {#key step}<rect class="shade pop" x={x(a)} y={TITLE} width={x(b) - x(a)} height={ph} style:fill={t.color} />{/key}
@@ -193,6 +203,16 @@
   }
   .qtr {
     stroke: #f0f0f0;
+  }
+  .tick {
+    font-size: 10px;
+    fill: var(--color-muted-foreground);
+    paint-order: stroke;
+    stroke: var(--color-background);
+    stroke-width: 3px;
+  }
+  .phone .tick {
+    font-size: 9px;
   }
   .zero {
     stroke: #b5b5b5;

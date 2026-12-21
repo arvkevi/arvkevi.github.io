@@ -85,7 +85,7 @@
 </script>
 
 <figure class="smtg" bind:this={root} bind:clientWidth={width}>
-  <figcaption class="cap">{team}'s lead, minute by minute</figcaption>
+  <figcaption class="cap">{team}'s lead in points, minute by minute</figcaption>
   <div class="plot">
     <svg
       {width}

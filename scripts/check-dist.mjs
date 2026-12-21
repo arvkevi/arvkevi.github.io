@@ -53,6 +53,10 @@ const checks = [
   ["posts/index.html", /posts\/game-shapes/],
   ["rss.xml", /posts\/game-shapes/],
   ["sitemap-0.xml", /posts\/game-shapes/],
+  // its share-image page: built with both charts and a true headline, but unlisted
+  ["share/game-shapes/index.html", /most lopsided season in 30 years/],
+  ["share/game-shapes/index.html", /name="robots" content="noindex"/],
+  ["sitemap-0.xml", /\/share\//, { absent: true }],
   // the launch-day address redirects
   ["posts/six-ways-an-nba-game-unfolds/index.html", /posts\/game-shapes/],
   // old Pelican Atom feed URL keeps serving the feed

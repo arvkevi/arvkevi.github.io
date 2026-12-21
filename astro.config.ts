@@ -34,7 +34,9 @@ export default defineConfig({
     svelte(),
     sitemap({
       filter: page =>
-        config.features?.showArchives !== false || !/\/archives\/?$/.test(page),
+        !/\/share\//.test(page) && // share-image pages are for screenshots only
+        (config.features?.showArchives !== false ||
+          !/\/archives\/?$/.test(page)),
     }),
     inlineTocDeprecation(),
   ],

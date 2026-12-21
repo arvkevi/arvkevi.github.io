@@ -95,6 +95,9 @@
             <line class="qtr" x1={x((q * GAME) / 4)} x2={x((q * GAME) / 4)} y1="0" y2={ph} />
           {/each}
           <line class="grid" x1="0" x2={pw} y1={y(20)} y2={y(20)} />
+          {#if j === 0 && !phone}
+            <text class="tick" x="3" y={y(20) + 12}>+20 pts</text>
+          {/if}
           <line class="zero" x1="0" x2={pw} y1={y(0)} y2={y(0)} />
           <path class="ghost" d={line(s.center)} />
           {#each h as c}
